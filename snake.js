@@ -18,11 +18,14 @@ class Snake {
     this.body.push(
       this.scene.add.image(this.x, this.y, 'rect')
     );
-    let road = [];
+    let road = new CircularQueue(32);
     for(let i = 0; i < 32; i++){
-      road.push([this.x + i, this.y]);
+      road.enqueue([this.x + i, this.y]);
     }
     this.roadArr.push(road);
+
+    // Set the depth
+    this.body[0].setDepth(0);
   }
 
   grow() {
@@ -30,11 +33,17 @@ class Snake {
     this.body.push(
       this.scene.add.image(tail.x, tail.y, 'rect')
     );
-    let road = [];
+    let road = new CircularQueue(32);
     for(let i = 0; i < 32; i++){
-      road.push([tail.x, tail.y]);
+      road.enqueue([tail.x, tail.y]);
     }
     this.roadArr.push(road);
+
+    // set depth of all parts
+    let n = this.body.length;
+    for(let i = 0; i < n; i++){
+      this.body[i].setDepth(n - i);
+    }
   }
 
   move(velocity) {
@@ -45,10 +54,10 @@ class Snake {
 
     for(let i = 1; i < this.roadArr.length; i++){
       const road = this.roadArr[i];
-      road.push([this.body[i - 1].x, this.body[i - 1].y]);
-      this.body[i].x = road[0][0];
-      this.body[i].y = road[0][1];
-      road.shift();
+      const frontItem = road.dequeue();
+      road.enqueue([this.body[i - 1].x, this.body[i - 1].y]);
+      this.body[i].x = frontItem[0];
+      this.body[i].y = frontItem[1];
     }
  
      
