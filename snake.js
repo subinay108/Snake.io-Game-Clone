@@ -9,15 +9,18 @@ class Snake {
     this.scene = scene;
     this.draw();
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 3; i++) {
       this.grow();
     }
   }
 
   draw() {
     this.body.push(
-      this.scene.add.image(this.x, this.y, 'rect')
+      this.scene.physics.add.image(this.x, this.y, 'rect')
     );
+    this.body[0].body.allowGravity = false;
+    this.body[0].body.immovable = true;
+
     let road = new CircularQueue(32);
     for(let i = 0; i < 32; i++){
       road.enqueue([this.x + i, this.y]);
